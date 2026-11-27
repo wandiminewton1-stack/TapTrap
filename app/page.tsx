@@ -1,252 +1,268 @@
  "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ShieldCheck,
   ShieldAlert,
   AlertTriangle,
   Search,
   Link2,
-  Trash2,
-  CheckCircle2,
-  Info,
+  RotateCcw,
 } from "lucide-react";
-import type { ScanResult } from "./api/scan/route";
 
-const SAMPLE_SCAM =
-  "Congratulations! Your M-PESA line has been selected for a KSh 30,000 bonus. Click http://mpesa-reward-claim.xyz/verify and enter your PIN within 2 hours to receive.";
+interface Finding {
+  title: string;
+  reason: string;
+  points: number;
+}
 
-const SAMPLE_SAFE =
-  "Access official government services directly at https://ecitizen.go.ke or check tax compliance on https://itax.kra.go.ke.";
+interface ScannedLink {
+  url: string;
+  hostname: string;
+  protocol: string;
+  findings: Finding[];
+}
 
-export default function TapTrap() {
+interface ScanResult {
+  verdict: "SAFE" | "SUSPICIOUS" | "HIGH_RISK";
+  score: number;
+  summary: string;
+  links: ScannedLink[];
+  findings: Finding[];
+}
+
+const SCAM_SAMPLE =
+  "URGENT: Your M-Pesa account will be suspended today. Verify details at http://mpesa-verify-portal.tk/login or enter your PIN.";
+
+const SAFE_SAMPLE =
+  "Lab session starts at 2:00 PM today. Reference guide: https://example.org/guide";
+
+export default function TapTrapPage() {
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function handleScan(textToScan?: string) {
-    const payload = (textToScan ?? input).trim();
-    if (!payload) {
-      setError("Paste an SMS message or website link first.");
-      return;
-    }
-
+  async function runScan(text: string) {
+    setError("");
     setLoading(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: payload }),
+        body: JSON.stringify({ input: text }),
       });
-
       const data = await res.json();
+
       if (!res.ok) {
-        setError(data.error || "Scan failed.");
+        setError(data.error || "Unable to scan input.");
         setResult(null);
       } else {
         setResult(data);
       }
     } catch {
-      setError("Network error while scanning. Check your connection.");
+      setError("Network error while contacting /api/scan.");
     } finally {
       setLoading(false);
     }
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    runScan(input);
+  }
+
+  function handleClear() {
+    setInput("");
+    setResult(null);
+    setError("");
+  }
+
+  const bannerStyle =
+    result?.verdict === "HIGH_RISK"
+      ? "border-red-200 bg-red-50 text-red-900"
+      : result?.verdict === "SUSPICIOUS"
+        ? "border-amber-200 bg-amber-50 text-amber-950"
+        : "border-emerald-200 bg-emerald-50 text-emerald-950";
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 px-4 py-8">
+    <main className="min-h-screen bg-gradient-to-b from-sky-100 via-sky-50 to-blue-100/70 px-4 py-10 text-slate-900">
       <div className="mx-auto max-w-2xl space-y-6">
-        {/* Header */}
-        <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-white">
-                TapTrap <span className="text-emerald-400">ScamGuard</span>
-              </h1>
-              <p className="text-xs text-slate-400">
-                Verify suspicious SMS messages, mobile-money prompts, and links before you click
-              </p>
-            </div>
+        <header className="flex items-center gap-3.5 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Tap<span className="text-sky-600">Trap</span>
+            </h1>
+            <p className="text-sm text-slate-600">
+              Check suspicious SMS messages and links before you click
+            </p>
           </div>
         </header>
 
-        {/* Input Card */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <label htmlFor="scan-input" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Paste SMS Text or Website URL
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setInput(SAMPLE_SCAM);
-                  handleScan(SAMPLE_SCAM);
-                }}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+        <section className="space-y-4 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="taptrap-input"
+                className="mb-1.5 block text-sm font-semibold text-slate-800"
               >
-                Test Scam SMS
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setInput(SAMPLE_SAFE);
-                  handleScan(SAMPLE_SAFE);
-                }}
-                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
-              >
-                Test Safe Link
-              </button>
+                Message or Link
+              </label>
+              <textarea
+                id="taptrap-input"
+                rows={4}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Paste a suspicious SMS, WhatsApp text, or URL..."
+                className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              />
             </div>
-          </div>
 
-          <textarea
-            id="scan-input"
-            rows={4}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Example: Paste a forwarded WhatsApp link, loan offer SMS, or M-Pesa message here..."
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
-          />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                >
+                  <Search className="h-4 w-4" />
+                  {loading ? "Scanning..." : "Scan Now"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInput(SCAM_SAMPLE);
+                    runScan(SCAM_SAMPLE);
+                  }}
+                  className="cursor-pointer rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
+                >
+                  Test Scam Sample
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInput(SAFE_SAMPLE);
+                    runScan(SAFE_SAMPLE);
+                  }}
+                  className="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                >
+                  Test Safe Sample
+                </button>
+              </div>
+
+              {(input || result || error) && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </form>
 
           {error && (
-            <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {error}
             </p>
           )}
-
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => handleScan()}
-              disabled={loading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
-            >
-              <Search className="h-4 w-4" />
-              {loading ? "Analyzing Threat Signals..." : "Scan Link / Message"}
-            </button>
-
-            {input && (
-              <button
-                type="button"
-                onClick={() => {
-                  setInput("");
-                  setResult(null);
-                  setError(null);
-                }}
-                className="flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-3.5 text-slate-300 hover:bg-slate-700"
-                title="Clear"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
-          </div>
         </section>
 
-        {/* Results Card */}
         {result && (
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-xl space-y-5">
-            {/* Verdict Banner */}
+          <section className="space-y-5 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
             <div
-              className={`flex items-center justify-between rounded-xl border p-4 ${
-                result.verdict === "High Risk"
-                  ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
-                  : result.verdict === "Suspicious"
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
-                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-              }`}
+              className={`flex items-center justify-between gap-4 rounded-xl border p-4 ${bannerStyle}`}
             >
-              <div className="flex items-center gap-3">
-                {result.verdict === "High Risk" ? (
-                  <ShieldAlert className="h-7 w-7 text-rose-400" />
-                ) : result.verdict === "Suspicious" ? (
-                  <AlertTriangle className="h-7 w-7 text-amber-400" />
+              <div className="flex items-start gap-3">
+                {result.verdict === "HIGH_RISK" ? (
+                  <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
+                ) : result.verdict === "SUSPICIOUS" ? (
+                  <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
                 ) : (
-                  <CheckCircle2 className="h-7 w-7 text-emerald-400" />
+                  <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
                 )}
                 <div>
-                  <p className="text-xs uppercase tracking-wider opacity-80">Verdict</p>
-                  <h2 className="text-lg font-bold">{result.verdict}</h2>
+                  <p className="text-xs font-bold uppercase tracking-wider">
+                    {result.verdict.replace("_", " ")}
+                  </p>
+                  <p className="mt-0.5 text-sm">{result.summary}</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="text-xs uppercase tracking-wider opacity-80">Risk Score</p>
-                <p className="text-xl font-extrabold">{result.score}/100</p>
+
+              <div className="shrink-0 rounded-lg bg-white/85 px-3 py-1.5 text-right">
+                <div className="text-[11px] text-slate-500">Score</div>
+                <div className="text-lg font-bold text-slate-900">
+                  {result.score}/100
+                </div>
               </div>
             </div>
 
-            {/* Extracted URLs */}
-            {result.extractedUrls.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Detected Links ({result.extractedUrls.length})
-                </h3>
-                <div className="space-y-1.5">
-                  {result.extractedUrls.map((url) => (
+            <div>
+              <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                <Link2 className="h-4 w-4 text-sky-600" />
+                Links Found ({result.links.length})
+              </h2>
+              {result.links.length === 0 ? (
+                <p className="text-sm text-slate-500">No links detected.</p>
+              ) : (
+                <div className="space-y-2">
+                  {result.links.map((link) => (
                     <div
-                      key={url}
-                      className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-mono text-slate-300 break-all"
+                      key={link.url}
+                      className="rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-sm"
                     >
-                      <Link2 className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                      {url}
+                      <div className="break-all font-mono text-xs font-medium text-slate-900 sm:text-sm">
+                        {link.url}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Host: {link.hostname} · Protocol:{" "}
+                        {link.protocol.toUpperCase()}
+                      </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {/* Forensic Findings */}
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Forensic Findings
-              </h3>
-              <ul className="space-y-2">
-                {result.findings.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-200"
-                  >
-                    <Info
-                      className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        item.severity === "danger"
-                          ? "text-rose-400"
-                          : item.severity === "warning"
-                          ? "text-amber-400"
-                          : "text-emerald-400"
-                      }`}
-                    />
-                    <div>
-                      <span className="font-semibold text-slate-300">[{item.category}] </span>
-                      {item.message}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              )}
             </div>
 
-            {/* Actionable Safety Advice */}
-            <div className="space-y-2 border-t border-slate-800 pt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                What You Should Do
-              </h3>
-              <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
-                {result.recommendations.map((rec, idx) => (
-                  <li key={idx}>{rec}</li>
-                ))}
-              </ul>
+            <div>
+              <h2 className="mb-2 text-sm font-semibold text-slate-800">
+                Indicators ({result.findings.length})
+              </h2>
+              {result.findings.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No risk indicators triggered.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {result.findings.map((item, index) => (
+                    <div
+                      key={`${item.title}-${index}`}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
+                          {item.title}
+                        </span>
+                        <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">
+                          +{item.points}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">{item.reason}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
-
-        <footer className="text-center text-xs text-slate-500">
-          TapTrap Citizen Cyber Defense • Built by Wandimi Muthoni
-        </footer>
       </div>
     </main>
   );
