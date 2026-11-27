@@ -1,5 +1,16 @@
  @import "tailwindcss";
 
+.taptrap-five-color-bg {
+  background-color: #bfe3fd;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(191, 227, 253, 0.95) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(201, 242, 230, 0.92) 0%, transparent 46%),
+    radial-gradient(circle at 22% 56%, rgba(255, 241, 201, 0.9) 0%, transparent 48%),
+    radial-gradient(circle at 82% 62%, rgba(255, 216, 199, 0.88) 0%, transparent 48%),
+    radial-gradient(circle at 50% 95%, rgba(227, 215, 255, 0.92) 0%, transparent 52%),
+    linear-gradient(135deg, #bfe3fd 0%, #c9f2e6 28%, #fff1c9 54%, #ffd8c7 78%, #e3d7ff 100%);
+}
+
 @keyframes taptrapPopup {
   0% {
     opacity: 0;

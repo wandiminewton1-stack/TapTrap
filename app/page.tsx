@@ -21,11 +21,9 @@ export default function TapTrapPage() {
     const trimmed = valueToScan.trim();
     if (!trimmed) return;
 
-    // 1. Instant local heuristic result
     const baseResult = analyzeText(trimmed);
     setResult(baseResult);
 
-    // 2. Enrich with server link inspection when URLs are present
     if (baseResult.links.length === 0) return;
 
     setIsScanning(true);
@@ -65,17 +63,10 @@ export default function TapTrapPage() {
   };
 
   return (
-    <main
-      style={{
-        backgroundColor: "#c5e4fc",
-        backgroundImage:
-          "linear-gradient(180deg, #b8defc 0%, #cce8fd 48%, #d9effe 100%)",
-      }}
-      className="min-h-screen bg-[#c5e4fc] text-slate-900 py-6 px-4"
-    >
+    <main className="taptrap-five-color-bg min-h-screen text-slate-900 py-6 px-4">
       <div className="mx-auto max-w-2xl space-y-5">
         {/* Brand Header Card */}
-        <header className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/10 border border-sky-300 flex items-center justify-between gap-4">
+        <header className="rounded-2xl bg-white/95 p-5 shadow-sm shadow-sky-900/10 border border-sky-200 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 border border-sky-300 text-sky-600">
               <svg
@@ -110,7 +101,7 @@ export default function TapTrapPage() {
         </header>
 
         {/* Input Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/10 border border-sky-300 space-y-4">
+        <section className="rounded-2xl bg-white/95 p-5 shadow-sm shadow-sky-900/10 border border-sky-200 space-y-4">
           <div className="flex items-center justify-between">
             <label
               htmlFor="taptrap-input"
@@ -187,7 +178,7 @@ export default function TapTrapPage() {
         </section>
 
         {/* Scan Breakdown Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/10 border border-sky-300 space-y-5">
+        <section className="rounded-2xl bg-white/95 p-5 shadow-sm shadow-sky-900/10 border border-sky-200 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold tracking-wider text-sky-800 uppercase">
               Scan Breakdown
@@ -395,7 +386,7 @@ export default function TapTrapPage() {
 
         {/* Pursuit Banner + Footer */}
         <footer className="space-y-3">
-          <div className="overflow-hidden rounded-2xl border border-sky-300 bg-white p-2 shadow-sm shadow-sky-900/10">
+          <div className="overflow-hidden rounded-2xl border border-sky-200 bg-white/95 p-2 shadow-sm shadow-sky-900/10">
             <img
               src="/pursuit-banner.jpg"
               alt="TapTrap pursuit banner"
@@ -409,15 +400,15 @@ export default function TapTrapPage() {
             />
           </div>
 
-                  {/* Safety Tip */}
-        <section className="rounded-xl bg-white px-4 py-3 shadow-sm shadow-sky-900/10 border border-sky-300 text-xs text-slate-700">
+           {/* Safety Tip */}
+        <section className="rounded-xl bg-white/95 px-4 py-3 shadow-sm shadow-sky-900/10 border border-sky-200 text-xs text-slate-700">
           Never share your PIN, password, or one-time verification code through
           links in text messages. Always open official apps or websites directly.
         </section>
 
 
 
-          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm shadow-sky-900/10 border border-sky-300">
+          <div className="rounded-2xl bg-white/95 px-4 py-3.5 text-center shadow-sm shadow-sky-900/10 border border-sky-200">
             <p className="text-xs text-slate-700">
               Developed by{" "}
               <span className="font-semibold text-slate-900">
