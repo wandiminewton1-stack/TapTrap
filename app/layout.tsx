@@ -1,21 +1,9 @@
  import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "TapTrap — Link & SMS Scam Detector",
-  description:
-    "Verify suspicious SMS messages, mobile-money prompts, and links before you click.",
+  title: "TapTrap · Link & SMS Scam Detector",
+  description: "Link & SMS Scam Detector",
 };
 
 export default function RootLayout({
@@ -25,9 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-sky-50 text-slate-900`}
-      >
+      <body className="min-h-screen bg-slate-100 text-slate-900 antialiased">
         {children}
       </body>
     </html>

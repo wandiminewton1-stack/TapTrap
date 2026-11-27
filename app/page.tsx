@@ -31,7 +31,8 @@ function analyzeText(rawText: string): ScanResult {
   const input = rawText.trim();
   const lower = input.toLowerCase();
 
-  const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+\.(?:com|org|net|io|co|ke|xyz|info|biz|ly|me|top|click)(?:\/[^\s]*)?)/gi;
+  const urlRegex =
+    /(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+\.(?:com|org|net|io|co|ke|xyz|info|biz|ly|me|top|click)(?:\/[^\s]*)?)/gi;
   const links = Array.from(new Set(input.match(urlRegex) ?? []));
 
   const indicators: ScanIndicator[] = [];
@@ -62,7 +63,9 @@ function analyzeText(rawText: string): ScanResult {
 
   if (
     links.some((url) =>
-      /\b(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|rb\.gy|cutt\.ly|is\.gd)\b/i.test(url)
+      /\b(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|rb\.gy|cutt\.ly|is\.gd)\b/i.test(
+        url
+      )
     )
   ) {
     indicators.push({
@@ -79,7 +82,8 @@ function analyzeText(rawText: string): ScanResult {
   ) {
     indicators.push({
       label: "High-risk domain or credential bait",
-      detail: "Requests for PINs, codes, or suspicious domains strongly signal phishing.",
+      detail:
+        "Requests for PINs, codes, or suspicious domains strongly signal phishing.",
       points: 25,
     });
   }
@@ -103,7 +107,9 @@ function analyzeText(rawText: string): ScanResult {
 
 export default function TapTrapPage() {
   const [text, setText] = useState<string>(SAMPLE_SAFE_LINK);
-  const [result, setResult] = useState<ScanResult>(() => analyzeText(SAMPLE_SAFE_LINK));
+  const [result, setResult] = useState<ScanResult>(() =>
+    analyzeText(SAMPLE_SAFE_LINK)
+  );
 
   const handleScan = (valueToScan?: string) => {
     const target = typeof valueToScan === "string" ? valueToScan : text;
@@ -126,7 +132,10 @@ export default function TapTrapPage() {
         {/* Input Card */}
         <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-4">
           <div className="flex items-center justify-between">
-            <label htmlFor="taptrap-input" className="text-sm font-semibold text-slate-800">
+            <label
+              htmlFor="taptrap-input"
+              className="text-sm font-semibold text-slate-800"
+            >
               Paste SMS Text or Link
             </label>
             <span className="text-xs text-slate-400">{text.length} chars</span>
@@ -215,10 +224,14 @@ export default function TapTrapPage() {
               >
                 {result.verdictTitle}
               </div>
-              <p className="mt-1 text-sm text-slate-700">{result.verdictDescription}</p>
+              <p className="mt-1 text-sm text-slate-700">
+                {result.verdictDescription}
+              </p>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-[11px] font-medium text-slate-500">Risk Score</div>
+              <div className="text-[11px] font-medium text-slate-500">
+                Risk Score
+              </div>
               <div className="text-lg font-extrabold text-slate-900">
                 {result.riskScore}/100
               </div>
@@ -228,10 +241,20 @@ export default function TapTrapPage() {
           {/* Conditional Verdict Illustration */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
             <div className="flex items-center justify-between text-xs font-bold tracking-wide uppercase">
-              <span className={result.isScamDetected ? "text-rose-700" : "text-emerald-700"}>
-                {result.isScamDetected ? "Scam Threat Caught" : "Verified Safe Message / Link"}
+              <span
+                className={
+                  result.isScamDetected ? "text-rose-700" : "text-emerald-700"
+                }
+              >
+                {result.isScamDetected
+                  ? "Scam Threat Caught"
+                  : "Verified Safe Message / Link"}
               </span>
-              <span className={result.isScamDetected ? "text-rose-600" : "text-emerald-600"}>
+              <span
+                className={
+                  result.isScamDetected ? "text-rose-600" : "text-emerald-600"
+                }
+              >
                 {result.isScamDetected ? "HIGH RISK" : "SAFE"}
               </span>
             </div>
@@ -242,14 +265,16 @@ export default function TapTrapPage() {
                   key="scam-verdict"
                   src="/scam-detected.jpg"
                   alt="Scam threat detected illustration"
-                  className="animate-taptrap-popup max-h-72 w-auto rounded-lg object-contain"
+                  style={{ maxHeight: "260px", width: "auto" }}
+                  className="animate-taptrap-popup max-h-64 w-auto rounded-lg object-contain"
                 />
               ) : (
                 <img
                   key="safe-verdict"
                   src="/safe-verified.png"
                   alt="Verified safe message or link illustration"
-                  className="animate-taptrap-popup max-h-72 w-auto rounded-lg object-contain"
+                  style={{ maxHeight: "260px", width: "auto" }}
+                  className="animate-taptrap-popup max-h-64 w-auto rounded-lg object-contain"
                 />
               )}
             </div>
@@ -257,7 +282,9 @@ export default function TapTrapPage() {
 
           {/* Analyzed Text Preview */}
           <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-slate-500">Cue Highlight Preview</div>
+            <div className="text-xs font-semibold text-slate-500">
+              Cue Highlight Preview
+            </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 break-words">
               {result.input || "No text entered."}
             </div>
@@ -280,7 +307,9 @@ export default function TapTrapPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500">No URLs detected in message.</p>
+              <p className="text-xs text-slate-500">
+                No URLs detected in message.
+              </p>
             )}
           </div>
 
@@ -297,7 +326,9 @@ export default function TapTrapPage() {
                     className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-xs"
                   >
                     <div>
-                      <div className="font-semibold text-slate-800">{ind.label}</div>
+                      <div className="font-semibold text-slate-800">
+                        {ind.label}
+                      </div>
                       <div className="text-slate-500 mt-0.5">{ind.detail}</div>
                     </div>
                     <span className="rounded-md bg-rose-100 px-2 py-0.5 font-semibold text-rose-700 shrink-0">
@@ -307,32 +338,41 @@ export default function TapTrapPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500">No risk indicators triggered.</p>
+              <p className="text-xs text-slate-500">
+                No risk indicators triggered.
+              </p>
             )}
           </div>
         </section>
 
         {/* Safety Tip */}
         <section className="rounded-xl bg-white px-4 py-3 shadow-sm border border-slate-200 text-xs text-slate-600">
-          Never share your PIN, password, or one-time verification code through links in text
-          messages. Always open official apps or websites directly.
+          Never share your PIN, password, or one-time verification code through
+          links in text messages. Always open official apps or websites directly.
         </section>
 
         {/* Pursuit Banner + Footer */}
         <footer className="space-y-3">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-            {/* Use `object-cover object-top` with `h-48 sm:h-56` to keep heads/faces visible,
-                or swap to `object-contain` if you want the entire uncropped banner image */}
             <img
               src="/pursuit-banner.jpg"
               alt="TapTrap pursuit banner"
+              style={{
+                maxHeight: "220px",
+                width: "100%",
+                objectFit: "cover",
+                objectPosition: "top",
+              }}
               className="h-48 sm:h-56 w-full rounded-xl object-cover object-top"
             />
           </div>
 
           <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm border border-slate-200">
             <p className="text-xs text-slate-700">
-              Developed by <span className="font-semibold text-slate-900">Newton Wandimi</span>
+              Developed by{" "}
+              <span className="font-semibold text-slate-900">
+                Newton Wandimi
+              </span>
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
               TapTrap · Link &amp; SMS Scam Detector
