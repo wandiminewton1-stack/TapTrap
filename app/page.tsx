@@ -8,12 +8,19 @@ interface ScanIndicator {
   points: number;
 }
 
+interface GuidanceSection {
+  heading: string;
+  items: string[];
+}
+
 interface ScanResult {
   input: string;
   isScamDetected: boolean;
   riskScore: number;
   verdictTitle: string;
   verdictDescription: string;
+  educationSummary: string;
+  guidanceSections: GuidanceSection[];
   links: string[];
   indicators: ScanIndicator[];
 }
@@ -26,6 +33,55 @@ const SAMPLE_LOAN_BAIT =
 
 const SAMPLE_SAFE_LINK =
   "Lab session starts at 2:00 PM today. Reference guide: https://example.org/guide";
+
+const SCAM_EDUCATION_SECTIONS: GuidanceSection[] = [
+  {
+    heading: "Why This Message Is Dangerous",
+    items: [
+      "Attackers manufacture artificial urgency or exciting windfalls (instant loans, cash prizes, or account lockouts) so you act before pausing to verify.",
+      "Links in suspicious texts often lead to look-alike login pages, credential harvesters, or malicious redirects designed to capture PINs, passwords, or OTPs.",
+    ],
+  },
+  {
+    heading: "Immediate Action Steps",
+    items: [
+      "Do not click any links, reply to the sender, or call phone numbers listed inside the suspicious message.",
+      "If you already entered a PIN, password, or one-time code, change your credentials immediately from a trusted device and contact your bank, mobile money provider, or platform support.",
+      "Block the sender number and report/delete the message so you do not tap it by accident later.",
+    ],
+  },
+  {
+    heading: "How to Verify Safely",
+    items: [
+      "Open the official app or type the known official website address yourself rather than following SMS shortcuts.",
+      "Check account status or loan/service offers directly inside your verified account dashboard or official customer care line.",
+    ],
+  },
+];
+
+const SAFE_EDUCATION_SECTIONS: GuidanceSection[] = [
+  {
+    heading: "What This Heuristic Check Means",
+    items: [
+      "No high-pressure urgency cues, credential traps, or known high-risk lure patterns were triggered in the text you pasted.",
+      "Heuristic scanning helps spot common red flags quickly, though no automated text check can guarantee 100% safety on every link.",
+    ],
+  },
+  {
+    heading: "Smart Habits Before Tapping Any Link",
+    items: [
+      "Confirm the sender or context matches what you were expecting (for example, a real class, colleague, or service you actively use).",
+      "Inspect the full domain name carefully for typosquatting, extra hyphens, or unexpected subdomains before signing in anywhere.",
+    ],
+  },
+  {
+    heading: "When to Stay Cautious Anyway",
+    items: [
+      "Even harmless-looking messages can be compromised if a trusted contact's account was hijacked or a link redirects later.",
+      "Never enter sensitive personal IDs, banking PINs, or verification codes on unfamiliar pages—even if the surrounding message sounds routine.",
+    ],
+  },
+];
 
 function analyzeText(rawText: string): ScanResult {
   const input = rawText.trim();
@@ -100,6 +156,12 @@ function analyzeText(rawText: string): ScanResult {
     verdictDescription: isScamDetected
       ? "High phishing or scam risk detected. Do not tap the link or share personal details."
       : "No strong scam indicators found in this heuristic check.",
+    educationSummary: isScamDetected
+      ? "This message matches patterns commonly used in smishing (SMS phishing), fake loan/reward lures, or credential theft attempts. Slow down and verify through an independent official channel."
+      : "This message does not show obvious phishing red flags right now. Still verify the source and destination domain before sharing any personal or account information.",
+    guidanceSections: isScamDetected
+      ? SCAM_EDUCATION_SECTIONS
+      : SAFE_EDUCATION_SECTIONS,
     links,
     indicators,
   };
@@ -227,6 +289,9 @@ export default function TapTrapPage() {
               <p className="mt-1 text-sm text-slate-700">
                 {result.verdictDescription}
               </p>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                {result.educationSummary}
+              </p>
             </div>
             <div className="text-right shrink-0">
               <div className="text-[11px] font-medium text-slate-500">
@@ -277,6 +342,45 @@ export default function TapTrapPage() {
                   className="animate-taptrap-popup max-h-64 w-auto rounded-lg object-contain"
                 />
               )}
+            </div>
+          </div>
+
+          {/* Detailed Mode Guidance (Scam vs Safe) */}
+          <div
+            className={`rounded-xl border p-4 space-y-4 ${
+              result.isScamDetected
+                ? "border-rose-200/90 bg-rose-50/40"
+                : "border-emerald-200/90 bg-emerald-50/40"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div
+                className={`text-xs font-bold tracking-wide uppercase ${
+                  result.isScamDetected ? "text-rose-700" : "text-emerald-700"
+                }`}
+              >
+                {result.isScamDetected
+                  ? "Scam Defense & Safety Guide"
+                  : "Safe Mode Verification Guide"}
+              </div>
+              <span className="text-[11px] font-medium text-slate-500">
+                {result.isScamDetected ? "High-Risk Guidance" : "Safe Guidance"}
+              </span>
+            </div>
+
+            <div className="space-y-3.5">
+              {result.guidanceSections.map((section) => (
+                <div key={section.heading} className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-800">
+                    {section.heading}
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-xs leading-relaxed text-slate-700">
+                    {section.items.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
 
