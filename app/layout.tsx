@@ -3,7 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TapTrap · Link & SMS Scam Detector",
-  description: "Link & SMS Scam Detector",
+  description:
+    "Verify suspicious SMS messages, mobile-money prompts, and links before you click",
 };
 
 export default function RootLayout({
@@ -13,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-100 text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#eaf4fc] text-slate-900 antialiased">
         {children}
       </body>
     </html>

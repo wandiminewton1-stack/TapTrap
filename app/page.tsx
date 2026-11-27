@@ -189,10 +189,45 @@ export default function TapTrapPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-900 py-6 px-4">
+    <main className="min-h-screen bg-[#eaf4fc] text-slate-900 py-6 px-4">
       <div className="mx-auto max-w-2xl space-y-5">
+        {/* Brand Header Card */}
+        <header className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 border border-sky-100 text-sky-600">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                Tap<span className="text-sky-600">Trap</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500">
+                Verify suspicious SMS messages, mobile-money prompts, and links
+                before you click
+              </p>
+            </div>
+          </div>
+
+          <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700 border border-sky-100">
+            Scam &amp; Link Guard
+          </span>
+        </header>
+
         {/* Input Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-4">
+        <section className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 space-y-4">
           <div className="flex items-center justify-between">
             <label
               htmlFor="taptrap-input"
@@ -208,16 +243,30 @@ export default function TapTrapPage() {
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste a suspicious SMS, M-Pesa/loan message, or link here..."
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
+            placeholder="Paste a suspicious SMS, WhatsApp forward, loan offer, or URL..."
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleScan()}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 transition"
             >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
               Scan Now
             </button>
             <button
@@ -252,7 +301,7 @@ export default function TapTrapPage() {
         </section>
 
         {/* Scan Breakdown Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-5">
+        <section className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
               Scan Breakdown
@@ -450,14 +499,14 @@ export default function TapTrapPage() {
         </section>
 
         {/* Safety Tip */}
-        <section className="rounded-xl bg-white px-4 py-3 shadow-sm border border-slate-200 text-xs text-slate-600">
+        <section className="rounded-xl bg-white px-4 py-3 shadow-sm border border-sky-100 text-xs text-slate-600">
           Never share your PIN, password, or one-time verification code through
           links in text messages. Always open official apps or websites directly.
         </section>
 
         {/* Pursuit Banner + Footer */}
         <footer className="space-y-3">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-sky-100 bg-white p-2 shadow-sm">
             <img
               src="/pursuit-banner.jpg"
               alt="TapTrap pursuit banner"
@@ -471,7 +520,7 @@ export default function TapTrapPage() {
             />
           </div>
 
-          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm border border-slate-200">
+          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm border border-sky-100">
             <p className="text-xs text-slate-700">
               Developed by{" "}
               <span className="font-semibold text-slate-900">
