@@ -8,6 +8,7 @@ import {
   Search,
   Link2,
   RotateCcw,
+  Lock,
 } from "lucide-react";
 
 interface Finding {
@@ -79,38 +80,52 @@ export default function TapTrapPage() {
     setError("");
   }
 
-  const bannerStyle =
+  const verdictCardStyle =
     result?.verdict === "HIGH_RISK"
-      ? "border-red-200 bg-red-50 text-red-900"
+      ? "border-red-200 bg-red-50 text-red-950"
       : result?.verdict === "SUSPICIOUS"
         ? "border-amber-200 bg-amber-50 text-amber-950"
         : "border-emerald-200 bg-emerald-50 text-emerald-950";
 
+  const meterBarStyle =
+    result?.verdict === "HIGH_RISK"
+      ? "bg-red-600"
+      : result?.verdict === "SUSPICIOUS"
+        ? "bg-amber-500"
+        : "bg-emerald-600";
+
   return (
-    <main className="min-h-screen bg-gradient-to-b from-sky-100 via-sky-50 to-blue-100/70 px-4 py-10 text-slate-900">
+    <main className="min-h-screen bg-gradient-to-b from-sky-100 via-sky-50 to-blue-100/80 px-4 py-10 text-slate-900">
       <div className="mx-auto max-w-2xl space-y-6">
-        <header className="flex items-center gap-3.5 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
-            <ShieldCheck className="h-6 w-6" />
+        {/* Top Brand Header */}
+        <header className="flex items-center justify-between gap-4 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-100 text-sky-700">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                Tap<span className="text-sky-600">Trap</span>
+              </h1>
+              <p className="text-sm text-slate-600">
+                Verify suspicious SMS messages and links before you click
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Tap<span className="text-sky-600">Trap</span>
-            </h1>
-            <p className="text-sm text-slate-600">
-              Check suspicious SMS messages and links before you click
-            </p>
-          </div>
+          <span className="hidden rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800 sm:inline-block">
+            Link &amp; SMS Guard
+          </span>
         </header>
 
-        <section className="space-y-4 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
+        {/* Input & Sample Controls */}
+        <section className="space-y-4 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="taptrap-input"
                 className="mb-1.5 block text-sm font-semibold text-slate-800"
               >
-                Message or Link
+                Paste SMS Text or Link
               </label>
               <textarea
                 id="taptrap-input"
@@ -118,7 +133,7 @@ export default function TapTrapPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Paste a suspicious SMS, WhatsApp text, or URL..."
-                className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
               />
             </div>
 
@@ -160,7 +175,7 @@ export default function TapTrapPage() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Clear
@@ -176,32 +191,40 @@ export default function TapTrapPage() {
           )}
         </section>
 
+        {/* Scan Output */}
         {result && (
-          <section className="space-y-5 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-            <div
-              className={`flex items-center justify-between gap-4 rounded-xl border p-4 ${bannerStyle}`}
-            >
-              <div className="flex items-start gap-3">
-                {result.verdict === "HIGH_RISK" ? (
-                  <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
-                ) : result.verdict === "SUSPICIOUS" ? (
-                  <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
-                ) : (
-                  <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
-                )}
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider">
-                    {result.verdict.replace("_", " ")}
-                  </p>
-                  <p className="mt-0.5 text-sm">{result.summary}</p>
+          <section className="space-y-5 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
+            <div className={`space-y-3 rounded-xl border p-4 ${verdictCardStyle}`}>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  {result.verdict === "HIGH_RISK" ? (
+                    <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
+                  ) : result.verdict === "SUSPICIOUS" ? (
+                    <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
+                  ) : (
+                    <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+                  )}
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider">
+                      {result.verdict.replace("_", " ")}
+                    </p>
+                    <p className="mt-0.5 text-sm">{result.summary}</p>
+                  </div>
+                </div>
+
+                <div className="shrink-0 rounded-lg bg-white/90 px-3 py-1.5 text-right">
+                  <div className="text-[11px] text-slate-500">Risk Score</div>
+                  <div className="text-lg font-bold text-slate-900">
+                    {result.score}/100
+                  </div>
                 </div>
               </div>
 
-              <div className="shrink-0 rounded-lg bg-white/85 px-3 py-1.5 text-right">
-                <div className="text-[11px] text-slate-500">Score</div>
-                <div className="text-lg font-bold text-slate-900">
-                  {result.score}/100
-                </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/80">
+                <div
+                  className={`h-full transition-all duration-300 ${meterBarStyle}`}
+                  style={{ width: `${Math.min(100, Math.max(0, result.score))}%` }}
+                />
               </div>
             </div>
 
@@ -245,7 +268,7 @@ export default function TapTrapPage() {
                   {result.findings.map((item, index) => (
                     <div
                       key={`${item.title}-${index}`}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                      className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-slate-900">
@@ -263,6 +286,16 @@ export default function TapTrapPage() {
             </div>
           </section>
         )}
+
+        {/* Quick Safety Note */}
+        <footer className="flex items-start gap-2.5 rounded-2xl border border-sky-200/80 bg-white/85 px-4 py-3.5 text-xs text-slate-600 shadow-xs">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+          <p>
+            Never share your PIN, password, or one-time verification code through
+            links in text messages. Always open official apps or websites
+            directly.
+          </p>
+        </footer>
       </div>
     </main>
   );
