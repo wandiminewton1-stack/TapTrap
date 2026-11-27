@@ -1,187 +1,63 @@
  "use client";
 
 import React, { useState } from "react";
-
-interface ScanIndicator {
-  label: string;
-  detail: string;
-  points: number;
-}
-
-interface GuidanceSection {
-  heading: string;
-  items: string[];
-}
-
-interface ScanResult {
-  input: string;
-  isScamDetected: boolean;
-  riskScore: number;
-  verdictTitle: string;
-  verdictDescription: string;
-  educationSummary: string;
-  guidanceSections: GuidanceSection[];
-  links: string[];
-  indicators: ScanIndicator[];
-}
-
-const SAMPLE_SCAM_SMS =
-  "CONGRATULATIONS! You qualify for an instant KSh 45,000 loan with zero paperwork. Claim reward now at https://bit.ly/3xClaimFast99 before offer expires today.";
-
-const SAMPLE_LOAN_BAIT =
-  "URGENT: Your account is suspended! Verify your PIN and ID immediately at http://secure-verify-help.xyz/login or lose access in 2 hours.";
-
-const SAMPLE_SAFE_LINK =
-  "Lab session starts at 2:00 PM today. Reference guide: https://example.org/guide";
-
-const SCAM_EDUCATION_SECTIONS: GuidanceSection[] = [
-  {
-    heading: "Why This Message Is Dangerous",
-    items: [
-      "Attackers manufacture artificial urgency or exciting windfalls (instant loans, cash prizes, or account lockouts) so you act before pausing to verify.",
-      "Links in suspicious texts often lead to look-alike login pages, credential harvesters, or malicious redirects designed to capture PINs, passwords, or OTPs.",
-    ],
-  },
-  {
-    heading: "Immediate Action Steps",
-    items: [
-      "Do not click any links, reply to the sender, or call phone numbers listed inside the suspicious message.",
-      "If you already entered a PIN, password, or one-time code, change your credentials immediately from a trusted device and contact your bank, mobile money provider, or platform support.",
-      "Block the sender number and report/delete the message so you do not tap it by accident later.",
-    ],
-  },
-  {
-    heading: "How to Verify Safely",
-    items: [
-      "Open the official app or type the known official website address yourself rather than following SMS shortcuts.",
-      "Check account status or loan/service offers directly inside your verified account dashboard or official customer care line.",
-    ],
-  },
-];
-
-const SAFE_EDUCATION_SECTIONS: GuidanceSection[] = [
-  {
-    heading: "What This Heuristic Check Means",
-    items: [
-      "No high-pressure urgency cues, credential traps, or known high-risk lure patterns were triggered in the text you pasted.",
-      "Heuristic scanning helps spot common red flags quickly, though no automated text check can guarantee 100% safety on every link.",
-    ],
-  },
-  {
-    heading: "Smart Habits Before Tapping Any Link",
-    items: [
-      "Confirm the sender or context matches what you were expecting (for example, a real class, colleague, or service you actively use).",
-      "Inspect the full domain name carefully for typosquatting, extra hyphens, or unexpected subdomains before signing in anywhere.",
-    ],
-  },
-  {
-    heading: "When to Stay Cautious Anyway",
-    items: [
-      "Even harmless-looking messages can be compromised if a trusted contact's account was hijacked or a link redirects later.",
-      "Never enter sensitive personal IDs, banking PINs, or verification codes on unfamiliar pages—even if the surrounding message sounds routine.",
-    ],
-  },
-];
-
-function analyzeText(rawText: string): ScanResult {
-  const input = rawText.trim();
-  const lower = input.toLowerCase();
-
-  const urlRegex =
-    /(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+\.(?:com|org|net|io|co|ke|xyz|info|biz|ly|me|top|click)(?:\/[^\s]*)?)/gi;
-  const links = Array.from(new Set(input.match(urlRegex) ?? []));
-
-  const indicators: ScanIndicator[] = [];
-
-  if (
-    /\b(urgent|immediately|expires today|last chance|suspended|locked|final warning|act now|within \d+ hours?)\b/i.test(
-      lower
-    )
-  ) {
-    indicators.push({
-      label: "Urgent pressure language",
-      detail: "Scams push quick action before you verify the sender.",
-      points: 20,
-    });
-  }
-
-  if (
-    /\b(congratulations|winner|won|prize|reward|instant loan|loan|ksh|kes|\$|free money|claim now|bonus|grant|zero paperwork)\b/i.test(
-      lower
-    )
-  ) {
-    indicators.push({
-      label: "Unsolicited reward or loan hook",
-      detail: "Fake prizes, loans, and giveaways are common phishing lures.",
-      points: 22,
-    });
-  }
-
-  if (
-    links.some((url) =>
-      /\b(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|rb\.gy|cutt\.ly|is\.gd)\b/i.test(
-        url
-      )
-    )
-  ) {
-    indicators.push({
-      label: "Shortened link",
-      detail: "URL shorteners hide the real destination.",
-      points: 20,
-    });
-  }
-
-  if (
-    links.some((url) =>
-      /\.(xyz|top|click|gq|tk|ml|ga|cf|zip|mov)(\/|$)/i.test(url)
-    ) || /\b(pin|password|otp|verification code|cvv|id number)\b/i.test(lower)
-  ) {
-    indicators.push({
-      label: "High-risk domain or credential bait",
-      detail:
-        "Requests for PINs, codes, or suspicious domains strongly signal phishing.",
-      points: 25,
-    });
-  }
-
-  const rawScore = indicators.reduce((sum, item) => sum + item.points, 0);
-  const riskScore = Math.min(100, rawScore);
-  const isScamDetected = riskScore >= 35;
-
-  return {
-    input,
-    isScamDetected,
-    riskScore,
-    verdictTitle: isScamDetected ? "HIGH RISK" : "SAFE",
-    verdictDescription: isScamDetected
-      ? "High phishing or scam risk detected. Do not tap the link or share personal details."
-      : "No strong scam indicators found in this heuristic check.",
-    educationSummary: isScamDetected
-      ? "This message matches patterns commonly used in smishing (SMS phishing), fake loan/reward lures, or credential theft attempts. Slow down and verify through an independent official channel."
-      : "This message does not show obvious phishing red flags right now. Still verify the source and destination domain before sharing any personal or account information.",
-    guidanceSections: isScamDetected
-      ? SCAM_EDUCATION_SECTIONS
-      : SAFE_EDUCATION_SECTIONS,
-    links,
-    indicators,
-  };
-}
+import {
+  analyzeText,
+  SAMPLE_LOAN_BAIT,
+  SAMPLE_SAFE_LINK,
+  SAMPLE_SCAM_SMS,
+  ScanIndicator,
+  ScanResult,
+} from "@/lib/scanner";
 
 export default function TapTrapPage() {
   const [text, setText] = useState<string>(SAMPLE_SAFE_LINK);
   const [result, setResult] = useState<ScanResult>(() =>
     analyzeText(SAMPLE_SAFE_LINK)
   );
+  const [isScanning, setIsScanning] = useState<boolean>(false);
 
-  const handleScan = (valueToScan?: string) => {
-    const target = typeof valueToScan === "string" ? valueToScan : text;
-    if (!target.trim()) return;
-    setResult(analyzeText(target));
+  const runFullScan = async (valueToScan: string) => {
+    const trimmed = valueToScan.trim();
+    if (!trimmed) return;
+
+    // 1. Instant local heuristic result
+    const baseResult = analyzeText(trimmed);
+    setResult(baseResult);
+
+    // 2. Enrich with server link inspection when URLs are present
+    if (baseResult.links.length === 0) return;
+
+    setIsScanning(true);
+    try {
+      const response = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: trimmed }),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as {
+          indicators?: ScanIndicator[];
+        };
+        const serverIndicators = Array.isArray(data.indicators)
+          ? data.indicators
+          : [];
+        setResult(analyzeText(trimmed, serverIndicators, true));
+      }
+    } catch {
+      // Keep local heuristic result if server check is unavailable
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleScan = () => {
+    void runFullScan(text);
   };
 
   const handlePreset = (presetText: string) => {
     setText(presetText);
-    setResult(analyzeText(presetText));
+    void runFullScan(presetText);
   };
 
   const handleClear = () => {
@@ -259,8 +135,9 @@ export default function TapTrapPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => handleScan()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 transition"
+              onClick={handleScan}
+              disabled={isScanning}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-70 transition"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -276,7 +153,7 @@ export default function TapTrapPage() {
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              Scan Now
+              {isScanning ? "Scanning..." : "Scan Now"}
             </button>
             <button
               type="button"
@@ -342,7 +219,7 @@ export default function TapTrapPage() {
                   result.isScamDetected ? "text-rose-700" : "text-emerald-700"
                 }`}
               >
-                {result.verdictTitle}
+                {result.verdictTitle} · {result.riskTier}
               </div>
               <p className="mt-1 text-sm text-slate-700">
                 {result.verdictDescription}
@@ -353,7 +230,7 @@ export default function TapTrapPage() {
             </div>
             <div className="text-right shrink-0">
               <div className="text-[11px] font-medium text-slate-500">
-                Risk Score
+                Estimated Risk
               </div>
               <div className="text-lg font-extrabold text-slate-900">
                 {result.riskScore}/100
@@ -477,8 +354,17 @@ export default function TapTrapPage() {
 
           {/* Indicators */}
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-sky-800">
-              Indicators ({result.indicators.length})
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-sky-800">
+                Indicators ({result.indicators.length})
+              </div>
+              {result.links.length > 0 && (
+                <span className="text-[11px] text-slate-500">
+                  {result.checkedLiveLinks
+                    ? "Heuristic + link check complete"
+                    : "Heuristic check"}
+                </span>
+              )}
             </div>
             {result.indicators.length > 0 ? (
               <div className="space-y-2">
@@ -523,11 +409,12 @@ export default function TapTrapPage() {
             />
           </div>
 
-           {/* Safety Tip */}
+                  {/* Safety Tip */}
         <section className="rounded-xl bg-white px-4 py-3 shadow-sm shadow-sky-900/10 border border-sky-300 text-xs text-slate-700">
           Never share your PIN, password, or one-time verification code through
           links in text messages. Always open official apps or websites directly.
         </section>
+
 
 
           <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm shadow-sky-900/10 border border-sky-300">
