@@ -505,12 +505,6 @@ export default function TapTrapPage() {
           </div>
         </section>
 
-        {/* Safety Tip */}
-        <section className="rounded-xl bg-white px-4 py-3 shadow-sm shadow-sky-900/5 border border-sky-200/80 text-xs text-slate-600">
-          Never share your PIN, password, or one-time verification code through
-          links in text messages. Always open official apps or websites directly.
-        </section>
-
         {/* Pursuit Banner + Footer */}
         <footer className="space-y-3">
           <div className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white p-2 shadow-sm shadow-sky-900/5">
@@ -527,11 +521,18 @@ export default function TapTrapPage() {
             />
           </div>
 
+            {/* Safety Tip */}
+        <section className="rounded-xl bg-white px-4 py-3 shadow-sm shadow-sky-900/5 border border-sky-200/80 text-xs text-slate-600">
+          Never share your PIN, password, or one-time verification code through
+          links in text messages. Always open official apps or websites directly.
+        </section>
+
+
           <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm shadow-sky-900/5 border border-sky-200/80">
             <p className="text-xs text-slate-700">
               Developed by{" "}
               <span className="font-semibold text-slate-900">
-                Newton Wandimi
+                Wandimi Muthoni👌
               </span>
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
