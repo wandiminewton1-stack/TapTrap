@@ -452,13 +452,91 @@ export default function TapTrapPage() {
           </p>
         </footer>
 
-        {/* Image Right After Footer */}
+        {/* Illustration Right After Footer */}
         <section className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
-          <img
-            src="/scam-guard-visual.png"
-            alt="Security officer stopping a scammer"
-            className="mx-auto max-h-72 w-full rounded-xl object-contain"
-          />
+          <svg
+            viewBox="0 0 640 240"
+            role="img"
+            aria-label="Security guard stopping a scammer with a fraud bag"
+            className="mx-auto max-h-60 w-full rounded-xl bg-slate-100"
+          >
+            {/* Ground shadow */}
+            <ellipse cx="210" cy="212" rx="70" ry="8" fill="#cbd5e1" />
+            <ellipse cx="430" cy="212" rx="85" ry="8" fill="#cbd5e1" />
+
+            {/* Security Officer (Left) */}
+            <g id="officer">
+              <rect x="188" y="152" width="16" height="58" rx="6" fill="#1e293b" />
+              <rect x="214" y="152" width="16" height="58" rx="6" fill="#1e293b" />
+              <rect x="184" y="202" width="22" height="10" rx="4" fill="#0f172a" />
+              <rect x="214" y="202" width="22" height="10" rx="4" fill="#0f172a" />
+              <rect x="180" y="92" width="58" height="66" rx="14" fill="#334155" />
+              <polygon points="222,108 228,114 222,121 216,114" fill="#f59e0b" />
+              <circle cx="209" cy="66" r="22" fill="#fed7aa" />
+              <circle cx="216" cy="64" r="2.5" fill="#0f172a" />
+              <path
+                d="M214 75 Q220 78 225 74"
+                stroke="#0f172a"
+                strokeWidth="2.2"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <rect x="185" y="38" width="48" height="12" rx="5" fill="#1e293b" />
+              <rect x="202" y="48" width="38" height="4" rx="2" fill="#0f172a" />
+              <circle cx="209" cy="44" r="4" fill="#f59e0b" />
+              <path
+                d="M234 104 L268 76"
+                stroke="#334155"
+                strokeWidth="13"
+                strokeLinecap="round"
+              />
+              <circle cx="271" cy="73" r="6.5" fill="#fed7aa" />
+              <line
+                x1="271"
+                y1="73"
+                x2="271"
+                y2="26"
+                stroke="#0f172a"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Scammer (Right) */}
+            <g id="scammer">
+              <rect x="382" y="152" width="15" height="58" rx="6" fill="#1e293b" />
+              <rect x="406" y="152" width="15" height="58" rx="6" fill="#1e293b" />
+              <rect x="374" y="92" width="54" height="64" rx="14" fill="#991b1b" />
+              <rect x="374" y="104" width="54" height="8" fill="#fca5a5" opacity="0.45" />
+              <rect x="374" y="122" width="54" height="8" fill="#fca5a5" opacity="0.45" />
+              <rect x="374" y="140" width="54" height="8" fill="#fca5a5" opacity="0.45" />
+              <path
+                d="M376 102 L352 64"
+                stroke="#991b1b"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path
+                d="M426 102 L450 64"
+                stroke="#991b1b"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <circle cx="350" cy="60" r="7" fill="#fed7aa" />
+              <circle cx="452" cy="60" r="7" fill="#fed7aa" />
+              <circle cx="401" cy="66" r="21" fill="#fed7aa" />
+              <path d="M382 48 Q401 34 420 48 Z" fill="#78350f" />
+              <rect x="382" y="58" width="38" height="13" rx="6" fill="#1e293b" />
+              <circle cx="393" cy="64" r="3" fill="#ffffff" />
+              <circle cx="409" cy="64" r="3" fill="#ffffff" />
+              <ellipse cx="401" cy="78" rx="4.5" ry="6" fill="#7f1d1d" />
+              <path
+                d="M446 154 C432 158 424 176 426 198 C428 209 440 212 456 212 C472 212 484 209 486 198 C488 176 480 158 466 154 Z"
+                fill="#a16207"
+              />
+              <rect x="444" y="147" width="24" height="8" rx="4" fill="#ca8a04" />
+            </g>
+          </svg>
         </section>
       </div>
     </main>
