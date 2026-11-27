@@ -96,6 +96,7 @@ export default function TapTrapPage() {
   const [loading, setLoading] = useState(false);
   const [copiedReport, setCopiedReport] = useState(false);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [imgError, setImgError] = useState(false);
 
   async function runScan(text: string) {
     setError("");
@@ -441,19 +442,17 @@ export default function TapTrapPage() {
           </p>
         </section>
 
-        {/* Developer Footer */}
-        <footer className="rounded-2xl border border-sky-200/80 bg-white/90 px-5 py-4 text-center text-xs text-slate-600 shadow-xs sm:flex sm:items-center sm:justify-between sm:text-left">
-          <p>
-            Developed by{" "}
-            <span className="font-semibold text-slate-900">Newton Wandimi</span>
-          </p>
-          <p className="mt-1 text-slate-500 sm:mt-0">
-            TapTrap · Link &amp; SMS Scam Detector
-          </p>
-        </footer>
+        {/* Combined Visual Section (Public Image + Inline SVG) Above Footer */}
+        <section className="space-y-3 overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
+          {!imgError && (
+            <img
+              src="/scam-guard-visual.png"
+              alt="Security officer stopping a scammer"
+              onError={() => setImgError(true)}
+              className="mx-auto max-h-60 w-full rounded-xl object-contain"
+            />
+          )}
 
-        {/* Illustration Right After Footer */}
-        <section className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
           <svg
             viewBox="0 0 640 240"
             role="img"
@@ -538,6 +537,17 @@ export default function TapTrapPage() {
             </g>
           </svg>
         </section>
+
+        {/* Developer Footer */}
+        <footer className="rounded-2xl border border-sky-200/80 bg-white/90 px-5 py-4 text-center text-xs text-slate-600 shadow-xs sm:flex sm:items-center sm:justify-between sm:text-left">
+          <p>
+            Developed by{" "}
+            <span className="font-semibold text-slate-900">Newton Wandimi</span>
+          </p>
+          <p className="mt-1 text-slate-500 sm:mt-0">
+            TapTrap · Link &amp; SMS Scam Detector
+          </p>
+        </footer>
       </div>
     </main>
   );
