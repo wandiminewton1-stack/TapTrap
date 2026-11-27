@@ -96,7 +96,6 @@ export default function TapTrapPage() {
   const [loading, setLoading] = useState(false);
   const [copiedReport, setCopiedReport] = useState(false);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
-  const [imgError, setImgError] = useState(false);
 
   async function runScan(text: string) {
     setError("");
@@ -442,17 +441,8 @@ export default function TapTrapPage() {
           </p>
         </section>
 
-        {/* Combined Visual Section (Public Image + Inline SVG) Above Footer */}
-        <section className="space-y-3 overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
-          {!imgError && (
-            <img
-              src="/scam-guard-visual.png"
-              alt="Security officer stopping a scammer"
-              onError={() => setImgError(true)}
-              className="mx-auto max-h-60 w-full rounded-xl object-contain"
-            />
-          )}
-
+        {/* Illustration Above Footer */}
+        <section className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
           <svg
             viewBox="0 0 640 240"
             role="img"
