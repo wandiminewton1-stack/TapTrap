@@ -445,12 +445,21 @@ export default function TapTrapPage() {
         <footer className="rounded-2xl border border-sky-200/80 bg-white/90 px-5 py-4 text-center text-xs text-slate-600 shadow-xs sm:flex sm:items-center sm:justify-between sm:text-left">
           <p>
             Developed by{" "}
-            <span className="font-semibold text-slate-900">Wandimi Muthoni</span>
+            <span className="font-semibold text-slate-900">Newton Wandimi</span>
           </p>
           <p className="mt-1 text-slate-500 sm:mt-0">
             TapTrap · Link &amp; SMS Scam Detector
           </p>
         </footer>
+
+        {/* Image Right After Footer */}
+        <section className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-4 shadow-xs">
+          <img
+            src="/scam-guard-visual.png"
+            alt="Security officer stopping a scammer"
+            className="mx-auto max-h-72 w-full rounded-xl object-contain"
+          />
+        </section>
       </div>
     </main>
   );
