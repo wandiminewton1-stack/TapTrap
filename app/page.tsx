@@ -1,529 +1,343 @@
  "use client";
 
-import { useState, type FormEvent } from "react";
-import {
-  ShieldCheck,
-  ShieldAlert,
-  AlertTriangle,
-  Search,
-  Link2,
-  RotateCcw,
-  Lock,
-  Copy,
-  Check,
-  Eye,
-  Sparkles,
-} from "lucide-react";
+import React, { useState } from "react";
 
-interface Finding {
-  title: string;
-  reason: string;
+interface ScanIndicator {
+  label: string;
+  detail: string;
   points: number;
 }
 
-interface ScannedLink {
-  url: string;
-  hostname: string;
-  protocol: string;
-  findings: Finding[];
-}
-
 interface ScanResult {
-  verdict: "SAFE" | "SUSPICIOUS" | "HIGH_RISK";
-  score: number;
-  summary: string;
-  links: ScannedLink[];
-  findings: Finding[];
+  input: string;
+  isScamDetected: boolean;
+  riskScore: number;
+  verdictTitle: string;
+  verdictDescription: string;
+  links: string[];
+  indicators: ScanIndicator[];
 }
 
-const SCAM_SAMPLE =
-  "URGENT: Your M-Pesa account will be suspended today. Verify details immediately at http://mpesa-verify-portal.tk/login or share your PIN.";
-
-const LOAN_SAMPLE =
+const SAMPLE_SCAM_SMS =
   "CONGRATULATIONS! You qualify for an instant KSh 45,000 loan with zero paperwork. Claim reward now at https://bit.ly/3xClaimFast99 before offer expires today.";
 
-const SAFE_SAMPLE =
+const SAMPLE_LOAN_BAIT =
+  "URGENT: Your account is suspended! Verify your PIN and ID immediately at http://secure-verify-help.xyz/login or lose access in 2 hours.";
+
+const SAMPLE_SAFE_LINK =
   "Lab session starts at 2:00 PM today. Reference guide: https://example.org/guide";
 
-const HIGHLIGHT_TERMS = [
-  "urgent",
-  "immediately",
-  "suspended",
-  "verify",
-  "pin",
-  "otp",
-  "password",
-  "congratulations",
-  "winner",
-  "claim",
-  "reward",
-  "loan",
-  "reversal",
-  "expires today",
-  "mpesa-verify-portal.tk",
-  "bit.ly",
-];
+function analyzeText(rawText: string): ScanResult {
+  const input = rawText.trim();
+  const lower = input.toLowerCase();
 
-function renderHighlightedText(text: string) {
-  const escaped = HIGHLIGHT_TERMS.map((t) =>
-    t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  );
-  const pattern = new RegExp(`(${escaped.join("|")})`, "gi");
-  const parts = text.split(pattern);
+  const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+\.(?:com|org|net|io|co|ke|xyz|info|biz|ly|me|top|click)(?:\/[^\s]*)?)/gi;
+  const links = Array.from(new Set(input.match(urlRegex) ?? []));
 
-  return parts.map((part, index) => {
-    const isMatch = HIGHLIGHT_TERMS.some(
-      (term) => term.toLowerCase() === part.toLowerCase()
-    );
-    if (isMatch) {
-      return (
-        <mark
-          key={`${part}-${index}`}
-          className="rounded bg-amber-200/90 px-1 py-0.5 font-medium text-amber-950"
-        >
-          {part}
-        </mark>
-      );
-    }
-    return <span key={index}>{part}</span>;
-  });
+  const indicators: ScanIndicator[] = [];
+
+  if (
+    /\b(urgent|immediately|expires today|last chance|suspended|locked|final warning|act now|within \d+ hours?)\b/i.test(
+      lower
+    )
+  ) {
+    indicators.push({
+      label: "Urgent pressure language",
+      detail: "Scams push quick action before you verify the sender.",
+      points: 20,
+    });
+  }
+
+  if (
+    /\b(congratulations|winner|won|prize|reward|instant loan|loan|ksh|kes|\$|free money|claim now|bonus|grant|zero paperwork)\b/i.test(
+      lower
+    )
+  ) {
+    indicators.push({
+      label: "Unsolicited reward or loan hook",
+      detail: "Fake prizes, loans, and giveaways are common phishing lures.",
+      points: 22,
+    });
+  }
+
+  if (
+    links.some((url) =>
+      /\b(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|rb\.gy|cutt\.ly|is\.gd)\b/i.test(url)
+    )
+  ) {
+    indicators.push({
+      label: "Shortened link",
+      detail: "URL shorteners hide the real destination.",
+      points: 20,
+    });
+  }
+
+  if (
+    links.some((url) =>
+      /\.(xyz|top|click|gq|tk|ml|ga|cf|zip|mov)(\/|$)/i.test(url)
+    ) || /\b(pin|password|otp|verification code|cvv|id number)\b/i.test(lower)
+  ) {
+    indicators.push({
+      label: "High-risk domain or credential bait",
+      detail: "Requests for PINs, codes, or suspicious domains strongly signal phishing.",
+      points: 25,
+    });
+  }
+
+  const rawScore = indicators.reduce((sum, item) => sum + item.points, 0);
+  const riskScore = Math.min(100, rawScore);
+  const isScamDetected = riskScore >= 35;
+
+  return {
+    input,
+    isScamDetected,
+    riskScore,
+    verdictTitle: isScamDetected ? "HIGH RISK" : "SAFE",
+    verdictDescription: isScamDetected
+      ? "High phishing or scam risk detected. Do not tap the link or share personal details."
+      : "No strong scam indicators found in this heuristic check.",
+    links,
+    indicators,
+  };
 }
 
 export default function TapTrapPage() {
-  const [input, setInput] = useState("");
-  const [result, setResult] = useState<ScanResult | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [copiedReport, setCopiedReport] = useState(false);
-  const [copiedLink, setCopiedLink] = useState<string | null>(null);
-  const [scanCount, setScanCount] = useState(0);
+  const [text, setText] = useState<string>(SAMPLE_SAFE_LINK);
+  const [result, setResult] = useState<ScanResult>(() => analyzeText(SAMPLE_SAFE_LINK));
 
-  async function runScan(text: string) {
-    setError("");
-    setCopiedReport(false);
-    setLoading(true);
+  const handleScan = (valueToScan?: string) => {
+    const target = typeof valueToScan === "string" ? valueToScan : text;
+    if (!target.trim()) return;
+    setResult(analyzeText(target));
+  };
 
-    try {
-      const res = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: text }),
-      });
-      const data = await res.json();
+  const handlePreset = (presetText: string) => {
+    setText(presetText);
+    setResult(analyzeText(presetText));
+  };
 
-      if (!res.ok) {
-        setError(data.error || "Unable to scan input.");
-        setResult(null);
-      } else {
-        setResult(data);
-        setScanCount((prev) => prev + 1);
-      }
-    } catch {
-      setError("Network error while contacting /api/scan.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    runScan(input);
-  }
-
-  function handleClear() {
-    setInput("");
-    setResult(null);
-    setError("");
-    setCopiedReport(false);
-  }
-
-  async function handleCopyReport() {
-    if (!result) return;
-    const lines = [
-      `TapTrap Scan Report`,
-      `Verdict: ${result.verdict.replace("_", " ")} (${result.score}/100)`,
-      `Summary: ${result.summary}`,
-      result.links.length > 0
-        ? `Links: ${result.links.map((l) => l.url).join(", ")}`
-        : `Links: None`,
-      result.findings.length > 0
-        ? `Indicators: ${result.findings.map((f) => `${f.title} (+${f.points})`).join("; ")}`
-        : `Indicators: None`,
-    ];
-    await navigator.clipboard.writeText(lines.join("\n"));
-    setCopiedReport(true);
-    setTimeout(() => setCopiedReport(false), 2000);
-  }
-
-  async function handleCopyLink(url: string) {
-    await navigator.clipboard.writeText(url);
-    setCopiedLink(url);
-    setTimeout(() => setCopiedLink(null), 2000);
-  }
-
-  const isScamDetected =
-    result?.verdict === "HIGH_RISK" || result?.verdict === "SUSPICIOUS";
-
-  const verdictCardStyle =
-    result?.verdict === "HIGH_RISK"
-      ? "border-red-200 bg-red-50 text-red-950"
-      : result?.verdict === "SUSPICIOUS"
-        ? "border-amber-200 bg-amber-50 text-amber-950"
-        : "border-emerald-200 bg-emerald-50 text-emerald-950";
-
-  const meterBarStyle =
-    result?.verdict === "HIGH_RISK"
-      ? "bg-red-600"
-      : result?.verdict === "SUSPICIOUS"
-        ? "bg-amber-500"
-        : "bg-emerald-600";
+  const handleClear = () => {
+    setText("");
+  };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-sky-100 via-sky-50 to-blue-100/80 px-4 py-10 text-slate-900">
-      <style jsx global>{`
-        @keyframes taptrapPopIn {
-          0% {
-            opacity: 0;
-            transform: scale(0.84) translateY(12px);
-          }
-          65% {
-            opacity: 1;
-            transform: scale(1.03) translateY(-2px);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-          }
-        }
+    <main className="min-h-screen bg-slate-100 text-slate-900 py-6 px-4">
+      <div className="mx-auto max-w-2xl space-y-5">
+        {/* Input Card */}
+        <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between">
+            <label htmlFor="taptrap-input" className="text-sm font-semibold text-slate-800">
+              Paste SMS Text or Link
+            </label>
+            <span className="text-xs text-slate-400">{text.length} chars</span>
+          </div>
 
-        .animate-taptrap-popup {
-          animation: taptrapPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-      `}</style>
+          <textarea
+            id="taptrap-input"
+            rows={4}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste a suspicious SMS, M-Pesa/loan message, or link here..."
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
+          />
 
-      <div className="mx-auto max-w-2xl space-y-6">
-        {/* Top Brand Header */}
-        <header className="flex items-center justify-between gap-4 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-100 text-sky-700">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleScan()}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition"
+            >
+              Scan Now
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePreset(SAMPLE_SCAM_SMS)}
+              className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 border border-rose-200 hover:bg-rose-100 transition"
+            >
+              Scam SMS
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePreset(SAMPLE_LOAN_BAIT)}
+              className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 border border-amber-200 hover:bg-amber-100 transition"
+            >
+              Fake Loan Bait
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePreset(SAMPLE_SAFE_LINK)}
+              className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+            >
+              Safe Link
+            </button>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="ml-auto rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+            >
+              Clear
+            </button>
+          </div>
+        </section>
+
+        {/* Scan Breakdown Card */}
+        <section className="rounded-2xl bg-white p-5 shadow-sm border border-slate-200 space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+              Scan Breakdown
+            </h2>
+            <button
+              type="button"
+              onClick={() =>
+                navigator.clipboard?.writeText(
+                  `${result.verdictTitle} (${result.riskScore}/100): ${result.input}`
+                )
+              }
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Copy Summary
+            </button>
+          </div>
+
+          {/* Verdict + Risk Score */}
+          <div
+            className={`rounded-xl border p-4 flex items-start justify-between gap-4 ${
+              result.isScamDetected
+                ? "border-rose-200 bg-rose-50/70"
+                : "border-emerald-200 bg-emerald-50/70"
+            }`}
+          >
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Tap<span className="text-sky-600">Trap</span>
-              </h1>
-              <p className="text-sm text-slate-600">
-                Verify suspicious SMS messages, mobile-money prompts, and links before you click
-              </p>
+              <div
+                className={`text-sm font-bold ${
+                  result.isScamDetected ? "text-rose-700" : "text-emerald-700"
+                }`}
+              >
+                {result.verdictTitle}
+              </div>
+              <p className="mt-1 text-sm text-slate-700">{result.verdictDescription}</p>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="text-[11px] font-medium text-slate-500">Risk Score</div>
+              <div className="text-lg font-extrabold text-slate-900">
+                {result.riskScore}/100
+              </div>
             </div>
           </div>
-          <span className="hidden rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800 sm:inline-block">
-            Scam &amp; Link Guard
-          </span>
-        </header>
 
-        {/* Input & Sample Controls */}
-        <section className="space-y-4 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label
-                  htmlFor="taptrap-input"
-                  className="text-sm font-semibold text-slate-800"
-                >
-                  Paste SMS Text or Link
-                </label>
-                <span className="text-xs text-slate-400">
-                  {input.length} chars
-                </span>
-              </div>
-              <textarea
-                id="taptrap-input"
-                rows={4}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Paste a suspicious SMS, WhatsApp forward, loan offer, or URL..."
-                className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-              />
+          {/* Conditional Verdict Illustration */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs font-bold tracking-wide uppercase">
+              <span className={result.isScamDetected ? "text-rose-700" : "text-emerald-700"}>
+                {result.isScamDetected ? "Scam Threat Caught" : "Verified Safe Message / Link"}
+              </span>
+              <span className={result.isScamDetected ? "text-rose-600" : "text-emerald-600"}>
+                {result.isScamDetected ? "HIGH RISK" : "SAFE"}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
-                >
-                  <Search className="h-4 w-4" />
-                  {loading ? "Scanning..." : "Scan Now"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInput(SCAM_SAMPLE);
-                    runScan(SCAM_SAMPLE);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Scam SMS
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInput(LOAN_SAMPLE);
-                    runScan(LOAN_SAMPLE);
-                  }}
-                  className="cursor-pointer rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100"
-                >
-                  Fake Loan Bait
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInput(SAFE_SAMPLE);
-                    runScan(SAFE_SAMPLE);
-                  }}
-                  className="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                >
-                  Safe Link
-                </button>
-              </div>
-
-              {(input || result || error) && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Clear
-                </button>
-              )}
-            </div>
-          </form>
-
-          {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </p>
-          )}
-        </section>
-
-        {/* Scan Output */}
-        {result && (
-          <section className="space-y-5 rounded-2xl border border-sky-200/90 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-                Scan Breakdown
-              </h2>
-              <button
-                type="button"
-                onClick={handleCopyReport}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800 hover:bg-sky-100"
-              >
-                {copiedReport ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Copied Report
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy Summary
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Verdict & Score Bar */}
-            <div className={`space-y-3 rounded-xl border p-4 ${verdictCardStyle}`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  {result.verdict === "HIGH_RISK" ? (
-                    <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
-                  ) : result.verdict === "SUSPICIOUS" ? (
-                    <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
-                  ) : (
-                    <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
-                  )}
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider">
-                      {result.verdict.replace("_", " ")}
-                    </p>
-                    <p className="mt-0.5 text-sm">{result.summary}</p>
-                  </div>
-                </div>
-
-                <div className="shrink-0 rounded-lg bg-white/90 px-3 py-1.5 text-right">
-                  <div className="text-[11px] text-slate-500">Risk Score</div>
-                  <div className="text-lg font-bold text-slate-900">
-                    {result.score}/100
-                  </div>
-                </div>
-              </div>
-
-              <div className="h-2 w-full overflow-hidden rounded-full bg-white/80">
-                <div
-                  className={`h-full transition-all duration-300 ${meterBarStyle}`}
-                  style={{ width: `${Math.min(100, Math.max(0, result.score))}%` }}
+            <div className="flex justify-center overflow-hidden rounded-xl bg-white p-2 border border-slate-200/80">
+              {result.isScamDetected ? (
+                <img
+                  key="scam-verdict"
+                  src="/scam-detected.jpg"
+                  alt="Scam threat detected illustration"
+                  className="animate-taptrap-popup max-h-72 w-auto rounded-lg object-contain"
                 />
-              </div>
+              ) : (
+                <img
+                  key="safe-verdict"
+                  src="/safe-verified.png"
+                  alt="Verified safe message or link illustration"
+                  className="animate-taptrap-popup max-h-72 w-auto rounded-lg object-contain"
+                />
+              )}
             </div>
+          </div>
 
-            {/* Animated Verdict Image */}
-            <div
-              key={`${scanCount}-${result.verdict}`}
-              className={`animate-taptrap-popup overflow-hidden rounded-2xl border p-3 ${
-                isScamDetected
-                  ? "border-red-200 bg-red-50/60"
-                  : "border-emerald-200 bg-emerald-50/60"
-              }`}
-            >
-              <div className="mb-2 flex items-center justify-between px-1">
-                <span
-                  className={`text-xs font-bold uppercase tracking-wider ${
-                    isScamDetected ? "text-red-700" : "text-emerald-700"
-                  }`}
-                >
-                  {isScamDetected
-                    ? "Scam Threat Caught"
-                    : "Verified Safe Message / Link"}
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  {result.verdict.replace("_", " ")}
-                </span>
-              </div>
-
-              <img
-                src={
-                  isScamDetected
-                    ? "/scam-detected.jpg"
-                    : "/safe-verified.png"
-                }
-                alt={
-                  isScamDetected
-                    ? "Guard dog pinning down a scammer beside a winking officer"
-                    : "Masked scammer running with a dollar bag while an officer pursues"
-                }
-                className="mx-auto max-h-64 w-full rounded-xl object-contain"
-              />
+          {/* Analyzed Text Preview */}
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-slate-500">Cue Highlight Preview</div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 break-words">
+              {result.input || "No text entered."}
             </div>
+          </div>
 
-            {/* Highlighted Text Cue Preview */}
-            {input.trim() && (
-              <div>
-                <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                  <Eye className="h-4 w-4 text-sky-600" />
-                  Cue Highlight Preview
-                </h3>
-                <div className="rounded-xl border border-sky-100 bg-sky-50/50 p-3.5 text-sm leading-relaxed text-slate-800">
-                  {renderHighlightedText(input)}
-                </div>
+          {/* Links Found */}
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-slate-500">
+              Links Found ({result.links.length})
+            </div>
+            {result.links.length > 0 ? (
+              <div className="space-y-2">
+                {result.links.map((link) => (
+                  <div
+                    key={link}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 break-all"
+                  >
+                    {link}
+                  </div>
+                ))}
               </div>
+            ) : (
+              <p className="text-xs text-slate-500">No URLs detected in message.</p>
             )}
+          </div>
 
-            {/* Extracted Links */}
-            <div>
-              <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                <Link2 className="h-4 w-4 text-sky-600" />
-                Links Found ({result.links.length})
-              </h3>
-              {result.links.length === 0 ? (
-                <p className="text-sm text-slate-500">No links detected.</p>
-              ) : (
-                <div className="space-y-2">
-                  {result.links.map((link) => (
-                    <div
-                      key={link.url}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-sm"
-                    >
-                      <div className="min-w-0">
-                        <div className="break-all font-mono text-xs font-medium text-slate-900 sm:text-sm">
-                          {link.url}
-                        </div>
-                        <div className="mt-0.5 text-xs text-slate-500">
-                          Host: {link.hostname} · Protocol:{" "}
-                          {link.protocol.toUpperCase()}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyLink(link.url)}
-                        className="shrink-0 cursor-pointer rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-sky-100/70"
-                      >
-                        {copiedLink === link.url ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+          {/* Indicators */}
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-slate-500">
+              Indicators ({result.indicators.length})
             </div>
-
-            {/* Indicators */}
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-slate-800">
-                Indicators ({result.findings.length})
-              </h3>
-              {result.findings.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No risk indicators triggered.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {result.findings.map((item, index) => (
-                    <div
-                      key={`${item.title}-${index}`}
-                      className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
-                          {item.title}
-                        </span>
-                        <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">
-                          +{item.points}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600">{item.reason}</p>
+            {result.indicators.length > 0 ? (
+              <div className="space-y-2">
+                {result.indicators.map((ind) => (
+                  <div
+                    key={ind.label}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-xs"
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-800">{ind.label}</div>
+                      <div className="text-slate-500 mt-0.5">{ind.detail}</div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Quick Safety Note */}
-        <section className="flex items-start gap-2.5 rounded-2xl border border-sky-200/80 bg-white/85 px-4 py-3.5 text-xs text-slate-600 shadow-xs">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
-          <p>
-            Never share your PIN, password, or one-time verification code through
-            links in text messages. Always open official apps or websites
-            directly.
-          </p>
+                    <span className="rounded-md bg-rose-100 px-2 py-0.5 font-semibold text-rose-700 shrink-0">
+                      +{ind.points}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">No risk indicators triggered.</p>
+            )}
+          </div>
         </section>
 
-        {/* Pursuit Banner Above Footer */}
-        <section className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-3 shadow-xs">
-          <img
-            src="/pursuit-banner.jpg"
-            alt="Officer chasing a masked scammer carrying a large dollar bag"
-            className="mx-auto max-h-64 w-full rounded-xl object-cover"
-          />
+        {/* Safety Tip */}
+        <section className="rounded-xl bg-white px-4 py-3 shadow-sm border border-slate-200 text-xs text-slate-600">
+          Never share your PIN, password, or one-time verification code through links in text
+          messages. Always open official apps or websites directly.
         </section>
 
-        {/* Developer Footer */}
-        <footer className="rounded-2xl border border-sky-200/80 bg-white/90 px-5 py-4 text-center text-xs text-slate-600 shadow-xs sm:flex sm:items-center sm:justify-between sm:text-left">
-          <p>
-            Developed by{" "}
-            <span className="font-semibold text-slate-900">Newton Wandimi</span>
-          </p>
-          <p className="mt-1 text-slate-500 sm:mt-0">
-            TapTrap · Link &amp; SMS Scam Detector
-          </p>
+        {/* Pursuit Banner + Footer */}
+        <footer className="space-y-3">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+            {/* Use `object-cover object-top` with `h-48 sm:h-56` to keep heads/faces visible,
+                or swap to `object-contain` if you want the entire uncropped banner image */}
+            <img
+              src="/pursuit-banner.jpg"
+              alt="TapTrap pursuit banner"
+              className="h-48 sm:h-56 w-full rounded-xl object-cover object-top"
+            />
+          </div>
+
+          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm border border-slate-200">
+            <p className="text-xs text-slate-700">
+              Developed by <span className="font-semibold text-slate-900">Newton Wandimi</span>
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              TapTrap · Link &amp; SMS Scam Detector
+            </p>
+          </div>
         </footer>
       </div>
     </main>
