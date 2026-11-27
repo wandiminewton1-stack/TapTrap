@@ -189,12 +189,19 @@ export default function TapTrapPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#eaf4fc] text-slate-900 py-6 px-4">
+    <main
+      style={{
+        backgroundColor: "#dceefa",
+        backgroundImage:
+          "radial-gradient(circle at top center, #edf6fd 0%, #dceefa 58%, #cfe6f8 100%)",
+      }}
+      className="min-h-screen bg-[#dceefa] text-slate-900 py-6 px-4"
+    >
       <div className="mx-auto max-w-2xl space-y-5">
         {/* Brand Header Card */}
-        <header className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 flex items-center justify-between gap-4">
+        <header className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/5 border border-sky-200/80 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 border border-sky-100 text-sky-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100/80 border border-sky-200 text-sky-600">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -221,13 +228,13 @@ export default function TapTrapPage() {
             </div>
           </div>
 
-          <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700 border border-sky-100">
+          <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-sky-100/80 px-3 py-1 text-xs font-medium text-sky-700 border border-sky-200">
             Scam &amp; Link Guard
           </span>
         </header>
 
         {/* Input Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 space-y-4">
+        <section className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/5 border border-sky-200/80 space-y-4">
           <div className="flex items-center justify-between">
             <label
               htmlFor="taptrap-input"
@@ -244,7 +251,7 @@ export default function TapTrapPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste a suspicious SMS, WhatsApp forward, loan offer, or URL..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-sky-200/90 bg-sky-50/40 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -293,7 +300,7 @@ export default function TapTrapPage() {
             <button
               type="button"
               onClick={handleClear}
-              className="ml-auto rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+              className="ml-auto rounded-lg border border-sky-200/90 bg-sky-50/40 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-sky-100/60 transition"
             >
               Clear
             </button>
@@ -301,7 +308,7 @@ export default function TapTrapPage() {
         </section>
 
         {/* Scan Breakdown Card */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm border border-sky-100 space-y-5">
+        <section className="rounded-2xl bg-white p-5 shadow-sm shadow-sky-900/5 border border-sky-200/80 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
               Scan Breakdown
@@ -313,7 +320,7 @@ export default function TapTrapPage() {
                   `${result.verdictTitle} (${result.riskScore}/100): ${result.input}`
                 )
               }
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-sky-200/90 bg-sky-50/40 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-100/60"
             >
               Copy Summary
             </button>
@@ -353,7 +360,7 @@ export default function TapTrapPage() {
           </div>
 
           {/* Conditional Verdict Illustration */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+          <div className="rounded-xl border border-sky-200/70 bg-sky-50/45 p-4 space-y-3">
             <div className="flex items-center justify-between text-xs font-bold tracking-wide uppercase">
               <span
                 className={
@@ -373,7 +380,7 @@ export default function TapTrapPage() {
               </span>
             </div>
 
-            <div className="flex justify-center overflow-hidden rounded-xl bg-white p-2 border border-slate-200/80">
+            <div className="flex justify-center overflow-hidden rounded-xl bg-white p-2 border border-sky-200/70">
               {result.isScamDetected ? (
                 <img
                   key="scam-verdict"
@@ -438,7 +445,7 @@ export default function TapTrapPage() {
             <div className="text-xs font-semibold text-slate-500">
               Cue Highlight Preview
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 break-words">
+            <div className="rounded-xl border border-sky-200/70 bg-sky-50/45 p-3 text-sm text-slate-700 break-words">
               {result.input || "No text entered."}
             </div>
           </div>
@@ -453,7 +460,7 @@ export default function TapTrapPage() {
                 {result.links.map((link) => (
                   <div
                     key={link}
-                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 break-all"
+                    className="rounded-xl border border-sky-200/70 bg-sky-50/45 px-3 py-2 text-xs text-slate-700 break-all"
                   >
                     {link}
                   </div>
@@ -476,7 +483,7 @@ export default function TapTrapPage() {
                 {result.indicators.map((ind) => (
                   <div
                     key={ind.label}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-xs"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-sky-200/70 bg-sky-50/30 p-3 text-xs"
                   >
                     <div>
                       <div className="font-semibold text-slate-800">
@@ -498,9 +505,15 @@ export default function TapTrapPage() {
           </div>
         </section>
 
+        {/* Safety Tip */}
+        <section className="rounded-xl bg-white px-4 py-3 shadow-sm shadow-sky-900/5 border border-sky-200/80 text-xs text-slate-600">
+          Never share your PIN, password, or one-time verification code through
+          links in text messages. Always open official apps or websites directly.
+        </section>
+
         {/* Pursuit Banner + Footer */}
         <footer className="space-y-3">
-          <div className="overflow-hidden rounded-2xl border border-sky-100 bg-white p-2 shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-sky-200/80 bg-white p-2 shadow-sm shadow-sky-900/5">
             <img
               src="/pursuit-banner.jpg"
               alt="TapTrap pursuit banner"
@@ -514,16 +527,11 @@ export default function TapTrapPage() {
             />
           </div>
 
-          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm border border-sky-100">
+          <div className="rounded-2xl bg-white px-4 py-3.5 text-center shadow-sm shadow-sky-900/5 border border-sky-200/80">
             <p className="text-xs text-slate-700">
-               {/* Safety Tip */}
-        <section className="rounded-xl bg-white px-4 py-3 shadow-sm border border-sky-100 text-xs text-slate-600">
-          Never share your PIN, password, or one-time verification code through
-          links in text messages. Always open official apps or websites directly.
-        </section>
               Developed by{" "}
               <span className="font-semibold text-slate-900">
-              Wandimi Muthoni
+                Newton Wandimi
               </span>
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
