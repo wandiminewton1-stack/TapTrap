@@ -28,10 +28,9 @@ export const metadata: Metadata = {
     siteName: "TapTrap",
     type: "website",
   },
-  // Optional: If using Search Console HTML tag verification, paste only the `content` string below
-  // verification: {
-  //   google: "YOUR_GOOGLE_VERIFICATION_CODE",
-  // },
+  verification: {
+    google: "PASTE_FULL_TOKEN_HERE",
+  },
 };
 
 export default function RootLayout({
