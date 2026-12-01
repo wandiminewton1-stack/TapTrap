@@ -1,10 +1,8 @@
  import { NextResponse } from "next/server";
-
-interface ServerIndicator {
-  label: string;
-  detail: string;
-  points: number;
-}
+import {
+  runThreatIntelligenceChecks,
+  ThreatIndicator,
+} from "@/lib/threat-intel";
 
 const URL_REGEX =
   /(https?:\/\/[^\s]+|www\.[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b(?:\/[^\s]*)?)/gi;
@@ -23,8 +21,8 @@ function normalizeUrl(raw: string): URL | null {
   }
 }
 
-async function inspectUrl(parsed: URL): Promise<ServerIndicator[]> {
-  const found: ServerIndicator[] = [];
+async function inspectUrl(parsed: URL): Promise<ThreatIndicator[]> {
+  const found: ThreatIndicator[] = [];
 
   if (parsed.protocol === "http:") {
     found.push({
@@ -35,7 +33,7 @@ async function inspectUrl(parsed: URL): Promise<ServerIndicator[]> {
     });
   }
 
-  // Safely follow redirects with a short timeout
+  // Safely follow redirects (up to 4 hops) to uncover final landing URL
   let currentUrl = parsed.toString();
   const initialHost = parsed.hostname.toLowerCase();
   let finalHost = initialHost;
@@ -51,7 +49,7 @@ async function inspectUrl(parsed: URL): Promise<ServerIndicator[]> {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "TapTrap-Link-Checker/1.0",
+          "User-Agent": "TapTrap-Link-Checker/2.0",
         },
       });
       clearTimeout(timer);
@@ -67,16 +65,20 @@ async function inspectUrl(parsed: URL): Promise<ServerIndicator[]> {
       }
     }
   } catch {
-    // Network timeout or blocked request is normal for unreachable/test hosts
+    // Unreachable or test domain
   }
 
   if (hops > 0 && finalHost !== initialHost) {
     found.push({
       label: `Cross-domain redirect (${initialHost} -> ${finalHost})`,
-      detail: `The link redirected across ${hops} hop(s) to a different host (${finalHost}).`,
+      detail: `The link redirected across ${hops} hop(s) to a different destination (${finalHost}).`,
       points: 18,
     });
   }
+
+  // Run cached Google Safe Browsing, VirusTotal, and RDAP domain age checks on final destination
+  const threatFindings = await runThreatIntelligenceChecks(currentUrl, finalHost);
+  found.push(...threatFindings);
 
   return found;
 }
@@ -94,7 +96,7 @@ export async function POST(request: Request) {
       0,
       3
     );
-    const indicators: ServerIndicator[] = [];
+    const indicators: ThreatIndicator[] = [];
 
     for (const raw of rawMatches) {
       const parsed = normalizeUrl(raw);
