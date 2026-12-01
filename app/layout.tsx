@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   verification: {
-    google: "PASTE_FULL_TOKEN_HERE",
+    google: "<meta name="google-site-verification" content="PP_-sl--1fovw75OMBbsQVAdBBk_dyEEgolcEr0x170" />",
   },
 };
 
